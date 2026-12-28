@@ -1,0 +1,40 @@
+name: Build for cPanel
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-cpanel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Next.js
+        run: npm run build
+
+      - name: Publish prebuilt .next to cpanel branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B cpanel
+          # Allow committing .next on the cpanel deployment branch only
+          sed -i '/\/\.next\//d' .gitignore
+          git add .gitignore
+          git add -f .next
+          git commit -m "chore(cpanel): prebuilt .next from ${{ github.sha }}"
+          git push -f origin cpanel
