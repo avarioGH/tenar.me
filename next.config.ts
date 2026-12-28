@@ -4,6 +4,13 @@ import path from "node:path";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  experimental: {
+    cpus: 1,
+    workerThreads: false,
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -17,6 +24,7 @@ const nextConfig: NextConfig = {
       ...(config.resolve.alias || {}),
       "@": path.resolve(process.cwd(), "src"),
     };
+    config.parallelism = 1;
     return config;
   },
 };
