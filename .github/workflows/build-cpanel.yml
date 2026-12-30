@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build-cpanel:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
@@ -27,14 +28,14 @@ jobs:
       - name: Build Next.js
         run: npm run build
 
-      - name: Publish prebuilt .next to cpanel branch
+      - name: Publish prebuilt .next to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B cpanel
-          # Allow committing .next on the cpanel deployment branch only
           sed -i '/\/\.next\//d' .gitignore
           git add .gitignore
           git add -f .next
-          git commit -m "chore(cpanel): prebuilt .next from ${{ github.sha }}"
-          git push -f origin cpanel
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cpanel): prebuilt .next from ${{ github.sha }} [skip ci]"
+            git push origin main
+          fi
